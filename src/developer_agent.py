@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local Developer Agent built on Strands SDK + Claude Sonnet 4.5 via Bedrock.
+Local Developer Agent built on the Strands Agents SDK and Claude Sonnet 4.6 via Amazon Bedrock.
 Run: python src/developer_agent.py
 """
 
@@ -9,16 +9,14 @@ from __future__ import annotations
 import logging
 import os
 import sys
-from pathlib import Path
 
 import boto3
 from botocore.config import Config as BotocoreConfig
 from botocore.exceptions import BotoCoreError, ClientError
 from dotenv import load_dotenv
-
 from strands import Agent
 from strands.models import BedrockModel
-from strands_tools import editor, shell, python_repl, journal
+from strands_tools import editor, journal, python_repl, shell
 
 from safeguards import IterationLimiter
 from system_prompt import SYSTEM_PROMPT
@@ -74,7 +72,7 @@ def build_bedrock_model() -> BedrockModel:
     profile = os.getenv("AWS_PROFILE")
     model_id = os.getenv(
         "BEDROCK_MODEL_ID",
-        "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "us.anthropic.claude-sonnet-4-6",
     )
 
     log.info("Bedrock region=%s profile=%s model=%s", region, profile, model_id)
@@ -137,7 +135,7 @@ BANNER = r"""
  | |_| |  __/\ V /  __/ | (_) | |_) |  __/ |    / ___ \ (_| |  __/ | | | |_ 
  |____/ \___| \_/ \___|_|\___/| .__/ \___|_|   /_/   \_\__, |\___|_| |_|\__|
                               |_|                      |___/                
-                       Developer Agent · Strands + Claude Sonnet 4.5
+                       Developer Agent · Strands + Claude Sonnet 4.6
    Type your request, or 'exit' / 'quit' / Ctrl-D to leave.
 """
 
@@ -165,8 +163,8 @@ def repl(agent: Agent, limiter: IterationLimiter) -> None:
         except (ClientError, BotoCoreError) as aws_err:
             log.error("AWS Bedrock error: %s", aws_err)
             continue
-        except RuntimeError as e:
-            log.exception("Agent runtime error: %s", e)
+        except RuntimeError:
+            log.exception("Agent runtime error")
             continue
 
         stop_reason = getattr(result, "stop_reason", "unknown")
@@ -197,12 +195,9 @@ def main() -> int:
         log.error("Cannot proceed without valid AWS credentials: %s", e)
         return 1
 
-    # Bypass per-tool confirmation prompts if explicitly opted in. The
-    # community tools (shell, editor, python_repl) prompt-on-action by default
-    # as a safety net. Senior engineers running a trusted local agent usually
-    # want this off; new users should leave it on until comfortable.
+    # The shell, editor and python_repl tools ask before acting. They read
+    # BYPASS_TOOL_CONSENT themselves; this only makes the opt-out visible.
     if os.getenv("BYPASS_TOOL_CONSENT", "false").lower() == "true":
-        os.environ["BYPASS_TOOL_CONSENT"] = "true"
         log.warning("BYPASS_TOOL_CONSENT=true — tools will execute without prompting.")
 
     try:
