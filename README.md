@@ -10,6 +10,12 @@ model calls one request can make**.
 > **Learning project.** It is a local tool for one person, meant to show how an agent works and how
 > to keep it under control. It is not a hosted service.
 
+This is the code behind the article
+[Build Your Own AI Coding Assistant in an Afternoon](https://medium.com/@danielcarrascobez/build-your-own-ai-coding-assistant-in-an-afternoon-fcb67dcaf865).
+The design is the same: one agent, four tools, anti-loop rules in the prompt and a 25-call budget in a
+hook. Two things changed since it was published: the default model is now Claude Sonnet 4.6 (the
+article uses 4.5), and `strands-agents-tools` is pinned below 0.9.
+
 ## The problem it solves
 
 An agent decides by itself when to call the model again. If it gets stuck, it keeps going and keeps
