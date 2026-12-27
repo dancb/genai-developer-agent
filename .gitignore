@@ -1,54 +1,27 @@
-# ==========================================
-# Entornos Virtuales
-# ==========================================
+# Virtual environments
 .venv/
 venv/
-env/
-ENV/
 
-# ==========================================
-# Caché y Compilados de Python
-# ==========================================
+# Python caches
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
+.pytest_cache/
+.ruff_cache/
 
-# ==========================================
-# Estado Local y Serialización (Específico de tu proyecto)
-# ==========================================
+# Agent runtime state (python_repl session and journal entries)
 repl_state/
+journal/
 *.pkl
 
-# ==========================================
-# Variables de Entorno y Secretos
-# ==========================================
-#.env
-#.env.*
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
 *.pem
 *.key
 
-# ==========================================
-# Archivos de Sistema Operativo
-# ==========================================
+# OS and editors
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# ==========================================
-# IDEs y Editores de Código
-# ==========================================
 .vscode/
 .idea/
 *.swp
-*.swo
-
-# ==========================================
-# Caché y Compilados de Python
-# ==========================================
-__pycache__/
-*.py[cod]
